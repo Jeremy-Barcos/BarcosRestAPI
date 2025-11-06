@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Image Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+    }
+    #result {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .car-card {
+      background: white;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+      max-width: 300px;
+    }
+    .car-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    #error {
+      color: red;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚗 Car Image Finder</h1>
+  <p>Enter a car make (e.g., Honda, Toyota, BMW):</p>
+
+  <input type="text" id="makeInput" placeholder="Type a make...">
+  <button onclick="getCarImages()">Search</button>
+
+  <div id="result"></div>
+  <p id="error"></p>
+
+  <script>
+    async function getCarImages() {
+      const make = document.getElementById("makeInput").value.toLowerCase();
+      const resultDiv = document.getElementById("result");
+      const errorElement = document.getElementById("error");
+
+      resultDiv.innerHTML = "";
+      errorElement.textContent = "";
+
+      if (!make) {
+        errorElement.textContent = "⚠️ Please enter a car make.";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `https://pixabay.com/api/?key=52414801-c78556da3a623735e8ccc1ca5&q=${make}+car&image_type=photo&per_page=6`
+        );
+        const data = await response.json();
+
+        if (data.hits.length > 0) {
+          data.hits.forEach(img => {
+            const card = document.createElement("div");
+            card.classList.add("car-card");
+            card.innerHTML = `
+              <img src="${img.webformatURL}" alt="Car Image">
+              <p><b>${make.toUpperCase()}</b></p>
+            `;
+            resultDiv.appendChild(card);
+          });
+        } else {
+          errorElement.textContent = "❌ No car images found. Try another make.";
+        }
+      } catch (error) {
+        errorElement.textContent = "⚠️ Failed to fetch car images. Please try again.";
+      }
+    }
+  </script>
+</body>
+</html>
+
